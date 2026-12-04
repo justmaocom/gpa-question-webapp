@@ -7,6 +7,6 @@ deferred because manually downloading ~14 PDF files is simpler and more reliable
 maintaining a scraper against a government website that may block automated requests.
 
 ## ~~Cross-session Weakness Analysis~~ (Done)
-Implemented: `/weakness` page aggregates performance across sessions by `anonymous_id`,
+Implemented: `weakness.html` aggregates performance across practices from localStorage,
 shows per-category accuracy sorted worst-first, and offers "針對弱項練習" to auto-select
 weak categories. Deferred: SM-2 spaced repetition with exam date countdown.

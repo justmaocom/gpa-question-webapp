@@ -2,12 +2,24 @@ import hashlib
 import logging
 from dataclasses import dataclass
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session
-
-from src.models.database import Question
-
 logger = logging.getLogger(__name__)
+
+CATEGORIES = [
+    {"id": 1, "name": "政府採購全生命週期概論"},
+    {"id": 2, "name": "政府採購法之總則、招標及決標"},
+    {"id": 3, "name": "政府採購法之履約管理及驗收"},
+    {"id": 4, "name": "政府採購法之罰則及附則"},
+    {"id": 5, "name": "政府採購法之爭議處理"},
+    {"id": 6, "name": "底價及價格分析"},
+    {"id": 7, "name": "投標須知及招標文件製作"},
+    {"id": 8, "name": "採購契約"},
+    {"id": 9, "name": "最有利標及評選優勝廠商"},
+    {"id": 10, "name": "電子採購實務"},
+    {"id": 11, "name": "工程及技術服務採購作業"},
+    {"id": 12, "name": "財物及勞務採購作業"},
+    {"id": 13, "name": "道德規範及違法處置"},
+    {"id": 14, "name": "錯誤採購態樣"},
+]
 
 
 @dataclass
@@ -67,85 +79,3 @@ def merge_questions(existing: list[dict], records: list[QuestionRecord]) -> list
     ]
     # Stable sort keeps the source order within each category
     return sorted(kept + new, key=lambda q: q["category_id"])
-
-
-def upsert_questions(db: Session, records: list[QuestionRecord]) -> dict:
-    """Upsert questions into the database. Returns summary stats."""
-    stats = {"new": 0, "updated": 0, "unchanged": 0, "soft_deleted": 0}
-
-    incoming_hashes = set()
-
-    for record in records:
-        h = record.source_hash
-        if h in incoming_hashes:
-            logger.warning(
-                "Duplicate question in source (category %d, %s): %s",
-                record.category_id,
-                record.question_type,
-                record.question_text[:50],
-            )
-        incoming_hashes.add(h)
-
-        existing = db.execute(
-            select(Question).where(Question.source_hash == h)
-        ).scalar_one_or_none()
-
-        if existing:
-            changed = False
-            if existing.correct_answer != record.correct_answer:
-                existing.correct_answer = record.correct_answer
-                changed = True
-            if existing.options != record.options:
-                existing.options = record.options
-                changed = True
-            if existing.regulation_ref != record.regulation_ref:
-                existing.regulation_ref = record.regulation_ref
-                changed = True
-            if existing.deleted_at is not None:
-                existing.deleted_at = None
-                changed = True
-
-            if changed:
-                stats["updated"] += 1
-            else:
-                stats["unchanged"] += 1
-        else:
-            db.add(
-                Question(
-                    category_id=record.category_id,
-                    question_type=record.question_type,
-                    question_text=record.question_text,
-                    options=record.options,
-                    correct_answer=record.correct_answer,
-                    regulation_ref=record.regulation_ref,
-                    source_hash=h,
-                )
-            )
-            stats["new"] += 1
-
-    # Soft-delete questions for affected categories that are no longer in source
-    affected_category_ids = {r.category_id for r in records}
-    if affected_category_ids:
-        existing_questions = db.execute(
-            select(Question).where(
-                Question.category_id.in_(affected_category_ids),
-                Question.deleted_at.is_(None),
-            )
-        ).scalars().all()
-
-        for q in existing_questions:
-            if q.source_hash not in incoming_hashes:
-                from datetime import datetime, timezone
-                q.deleted_at = datetime.now(timezone.utc)
-                stats["soft_deleted"] += 1
-
-    db.commit()
-
-    logger.info(
-        "Upsert complete: %d new, %d updated, %d unchanged, %d soft-deleted",
-        stats["new"],
-        stats["updated"],
-        stats["unchanged"],
-        stats["soft_deleted"],
-    )
-    return stats

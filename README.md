@@ -2,58 +2,51 @@
 
 政府採購法題庫練習平台。從公共工程委員會 (PCC) 公開題庫 PDF 解析題目，提供線上練習、即時回饋，以及跨練習弱項追蹤。
 
+純靜態網站，部署在 GitHub Pages，不需要伺服器或資料庫。
+
 ## 功能
 
 - **14 大類題庫** — 涵蓋政府採購法全生命週期，是非題與選擇題
 - **隨機組卷** — 自選類別、題型與題數 (20/50/100/全部)，每次練習不重複
 - **即時回饋** — 作答後立即顯示正確答案
-- **弱項追蹤** — 跨練習統計各類別正確率，自動辨識弱項類別 (<80%)，一鍵針對弱項練習
-- **題目匯入** — CLI 工具解析 PDF/DOCX 格式題庫，冪等 upsert 不重複
+- **弱項追蹤** — 跨練習統計各類別正確率，自動辨識弱項類別 (<80%)，一鍵針對弱項練習。記錄存在瀏覽器 localStorage，只限同一個瀏覽器
+- **題目匯入** — CLI 工具解析 PDF/DOCX 格式題庫，輸出成 `docs/questions.json`，重複執行結果不變
 
 ## 快速開始
 
-### Docker (推薦)
-
 ```bash
-# 1. 啟動
-docker-compose up
+# 1. 安裝依賴
+uv sync
 
-# 2. 匯入題目
-docker compose exec app python -m src.ingestion.cli parse --input ./data --category 1
+# 2. 把題庫 PDF 放進 data/，匯出成 docs/questions.json
+uv run python -m src.ingestion.cli export --input ./data
 
-# 3. 開啟瀏覽器
+# 3. 本機預覽
+python3 -m http.server -d docs 8000
 open http://localhost:8000
 ```
 
-### 本地開發
+## 部署到 GitHub Pages
 
-```bash
-# 安裝依賴
-uv sync
+1. 匯出題庫並 commit `docs/questions.json`（`data/` 不進版控，網站只讀這個 JSON）
+2. Push 到 `main`
+3. GitHub repo → Settings → Pages → Source 選「Deploy from a branch」，Branch 選 `main`、資料夾選 `/docs`
 
-# 準備 PostgreSQL (需先啟動)
-export DATABASE_URL=postgresql://gpa:gpa_dev_password@localhost:5432/gpa_questions
-
-# 執行資料庫遷移
-uv run alembic upgrade head
-
-# 匯入題目 (以第 1 類為例)
-uv run python -m src.ingestion.cli parse --input ./data --category 1
-
-# 啟動開發伺服器
-uv run uvicorn src.api.main:app --reload
-```
+網站會在 `https://<帳號>.github.io/<repo>/`。頁面之間都用相對路徑，放在子路徑下也能運作。
 
 ## 題目匯入
 
 題庫來源為 PCC 公開的 PDF 檔案，放置於 `data/` 目錄。CLI 支援 PDF 與 DOCX 格式：
 
 ```bash
-# 匯入單一類別
-python -m src.ingestion.cli parse --input ./data --category 1
+# 匯入 data/ 內所有檔案（檔名開頭的數字當作類別，例如 01_xxx.pdf）
+python -m src.ingestion.cli export --input ./data
 
-# 匯入結果會顯示：新增、更新、未變動、軟刪除的題目數量
+# 檔名沒有類別編號時，指定類別
+python -m src.ingestion.cli export --input ./data/01 --category 1
 ```
+
+每次匯出只取代這次匯入類別的題目，其他類別保留，所以可以一次匯入一個類別。
 
 14 個類別對應的 PDF 檔案，來源為[公共工程委員會採購專業人員題庫](https://web.pcc.gov.tw/psms/plrtqdm/questionPublic/indexReadQuestion)：
 
@@ -77,41 +70,42 @@ python -m src.ingestion.cli parse --input ./data --category 1
 ## 架構
 
 ```
-src/
-├── api/
-│   ├── main.py              # FastAPI 應用程式入口
-│   ├── routes/
-│   │   ├── health.py        # 健康檢查
-│   │   ├── categories.py    # 類別列表
-│   │   ├── questions.py     # 隨機取題
-│   │   └── sessions.py      # 練習 session 與成績
-│   └── templates/           # Jinja2 前端頁面
-├── models/
-│   ├── database.py          # SQLAlchemy ORM (5 張表)
-│   └── schemas.py           # Pydantic schemas
-└── ingestion/
-    ├── cli.py               # PDF/DOCX 匯入 CLI
-    ├── pdf_parser.py         # PDF 解析
-    └── doc_parser.py         # DOCX 解析
+docs/                        # GitHub Pages 網站根目錄
+├── index.html               # 選類別、開始練習
+├── practice.html            # 作答與即時回饋
+├── results.html             # 本次練習成績
+├── weakness.html            # 跨練習弱項分析
+├── app.js                   # 共用：練習記錄存取、GitHub 星數
+├── style.css
+└── questions.json           # 匯出的題庫（需自行產生並 commit）
+src/ingestion/
+├── cli.py                   # PDF/DOCX → questions.json
+├── base.py                  # QuestionRecord、類別清單、合併邏輯
+├── pdf_parser.py            # PDF 解析
+└── doc_parser.py            # DOCX 解析
 ```
 
-### API 端點
+### 資料格式
 
-| 方法 | 路徑 | 說明 |
-|------|------|------|
-| GET | `/api/health` | 健康檢查 |
-| GET | `/api/categories` | 所有類別與題數 |
-| GET | `/api/questions` | 隨機取題 |
-| POST | `/api/sessions` | 建立練習 session |
-| POST | `/api/answer` | 提交答案 |
-| GET | `/api/sessions/{id}/results` | 練習成績 |
-| GET | `/api/weakness` | 跨 session 弱項分析 |
+`docs/questions.json`：
 
-### 資料庫
+```json
+{
+  "categories": [{"id": 1, "name": "政府採購全生命週期概論"}],
+  "questions": [
+    {"category_id": 1, "question_type": "mc", "question_text": "...",
+     "options": ["(1) ...", "(2) ...", "(3) ...", "(4) ..."], "correct_answer": "2"}
+  ]
+}
+```
 
-5 張表：`categories`、`questions`、`practice_sessions`、`session_answers`、`session_categories`。
+瀏覽器端儲存：
 
-題目以 `source_hash` (SHA256 of category + type + text，選擇題再加上 options) 做冪等 upsert，刪除使用 `deleted_at` 軟刪除。
+| 位置 | Key | 內容 |
+|------|-----|------|
+| sessionStorage | `practice_questions` | 本次練習抽到的題目 |
+| sessionStorage | `practice_answers` | 本次作答 `{題目索引: {answer, correct}}` |
+| localStorage | `gpa_stats` | 跨練習統計 `{sessions, categories: {id: {name, total, correct}}}` |
 
 ## 測試
 
@@ -119,16 +113,13 @@ src/
 pytest tests/
 ```
 
-測試使用 SQLite in-memory，不需要 PostgreSQL。
+測試涵蓋 PDF/DOCX 解析與 `export` 匯出。
 
 ## 技術棧
 
-- **後端**: FastAPI, SQLAlchemy 2.0, Alembic
-- **資料庫**: PostgreSQL 16
-- **前端**: Jinja2 模板, HTMX, Vanilla JS
+- **前端**: 靜態 HTML + Vanilla JS，部署於 GitHub Pages
 - **解析**: pdfplumber, python-docx
-- **容器**: Docker, docker-compose
-- **Python**: 3.11+
+- **Python**: 3.11+（只用於匯出題庫）
 
 ## License
 

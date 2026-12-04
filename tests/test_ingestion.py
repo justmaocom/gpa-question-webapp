@@ -1,10 +1,6 @@
 import hashlib
-from unittest.mock import MagicMock, patch
 
-import pytest
-
-from src.ingestion.base import QuestionRecord, merge_questions, upsert_questions
-from src.models.database import Question
+from src.ingestion.base import QuestionRecord, merge_questions
 
 
 class TestQuestionRecord:
@@ -32,81 +28,6 @@ class TestQuestionRecord:
         r2 = QuestionRecord(category_id=1, question_type="mc", question_text="下列何者正確？",
                             correct_answer="2", options=["(1) 子", "(2) 丑", "(3) 寅", "(4) 卯"])
         assert r1.source_hash != r2.source_hash
-
-
-class TestUpsertQuestions:
-    def test_insert_new_questions(self, db):
-        records = [
-            QuestionRecord(
-                category_id=1,
-                question_type="tf",
-                question_text="新問題1",
-                correct_answer="O",
-            ),
-            QuestionRecord(
-                category_id=1,
-                question_type="tf",
-                question_text="新問題2",
-                correct_answer="X",
-            ),
-        ]
-        stats = upsert_questions(db, records)
-        assert stats["new"] == 2
-        assert stats["updated"] == 0
-        assert stats["unchanged"] == 0
-
-    def test_unchanged_on_repeat(self, db):
-        records = [
-            QuestionRecord(
-                category_id=1,
-                question_type="tf",
-                question_text="重複問題",
-                correct_answer="O",
-            ),
-        ]
-        upsert_questions(db, records)
-        stats = upsert_questions(db, records)
-        assert stats["new"] == 0
-        assert stats["unchanged"] == 1
-
-    def test_update_changed_answer(self, db):
-        r1 = QuestionRecord(category_id=1, question_type="tf", question_text="更新問題", correct_answer="O")
-        upsert_questions(db, [r1])
-
-        r2 = QuestionRecord(category_id=1, question_type="tf", question_text="更新問題", correct_answer="X")
-        stats = upsert_questions(db, [r2])
-        assert stats["updated"] == 1
-
-    def test_soft_delete_removed_questions(self, db):
-        r1 = QuestionRecord(category_id=1, question_type="tf", question_text="會被刪除", correct_answer="O")
-        r2 = QuestionRecord(category_id=1, question_type="tf", question_text="會保留", correct_answer="X")
-        upsert_questions(db, [r1, r2])
-
-        # Second upsert only has r2
-        stats = upsert_questions(db, [r2])
-        assert stats["soft_deleted"] == 1
-        assert stats["unchanged"] == 1
-
-    def test_no_duplicates(self, db):
-        records = [
-            QuestionRecord(category_id=1, question_type="tf", question_text="唯一問題", correct_answer="O"),
-            QuestionRecord(category_id=1, question_type="tf", question_text="唯一問題", correct_answer="O"),
-        ]
-        # Same hash should only insert once (second is unchanged)
-        stats = upsert_questions(db, records)
-        assert stats["new"] == 1
-        assert stats["unchanged"] == 1
-
-    def test_mc_same_stem_different_options_not_merged(self, db):
-        records = [
-            QuestionRecord(category_id=1, question_type="mc", question_text="下列敘述何者正確？",
-                           correct_answer="3", options=["(1) 甲", "(2) 乙", "(3) 丙", "(4) 丁"]),
-            QuestionRecord(category_id=1, question_type="mc", question_text="下列敘述何者正確？",
-                           correct_answer="1", options=["(1) 子", "(2) 丑", "(3) 寅", "(4) 卯"]),
-        ]
-        stats = upsert_questions(db, records)
-        assert stats["new"] == 2
-        assert db.query(Question).filter(Question.deleted_at.is_(None)).count() == 2
 
 
 class TestMergeQuestions:

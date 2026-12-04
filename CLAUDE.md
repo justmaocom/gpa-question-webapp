@@ -1,38 +1,30 @@
 # GPA Question Parser
 
-政府採購法題庫練習平台 — FastAPI + PostgreSQL + Jinja2 模板。
+政府採購法題庫練習平台 — 純靜態網站（`docs/`，部署於 GitHub Pages），題庫由 Python CLI 從 PDF 匯出成 JSON。不需要伺服器或資料庫。
 
 ## 常用指令
 
 ```bash
-uv sync                            # 安裝依賴（建立 .venv）
-docker-compose up                  # 啟動完整環境（DB + App）
-alembic upgrade head               # 執行資料庫遷移
-uvicorn src.api.main:app --reload  # 本地開發伺服器（:8000）
-pytest tests/                      # 執行測試
-python -m src.ingestion.cli parse --input ./data --category <id>  # 匯入題目
+uv sync                                                  # 安裝依賴（建立 .venv）
+uv run python -m src.ingestion.cli export --input ./data # 解析 PDF/DOCX → docs/questions.json
+python3 -m http.server -d docs 8000                      # 本機預覽（:8000）
+uv run pytest tests/                                     # 執行測試
 ```
 
 ## 架構
 
-- `src/api/` — FastAPI 路由（`routes/`）與 Jinja2 模板頁面（`templates/`）
-- `src/models/database.py` — SQLAlchemy ORM 模型（5 張表）
-- `src/models/schemas.py` — Pydantic request/response schemas
-- `src/ingestion/` — PDF/DOCX 解析、CLI 匯入
-- `alembic/` — 資料庫遷移
-- `tests/` — pytest 測試（SQLite in-memory，不需 PostgreSQL）
+- `docs/` — GitHub Pages 網站：4 個 HTML 頁面、共用 `app.js`、`style.css`、`questions.json`
+- `src/ingestion/` — PDF/DOCX 解析、`export` CLI、類別清單（`base.py` 的 `CATEGORIES`）
+- `tests/` — pytest 測試（解析與匯出）
 
 ## 關鍵慣例
 
-- 題目以 `source_hash`（SHA256 of category + type + text，選擇題再加上 options）做冪等 upsert
-- 軟刪除使用 `deleted_at` 欄位，不物理刪除
+- 網站內所有連結與 fetch 都用相對路徑，因為 GitHub Pages 會把網站放在 `/<repo>/` 子路徑
+- 題目以 `source_hash`（SHA256 of category + type + text，選擇題再加上 options）去重
+- `export` 只取代本次匯入類別的題目，其他類別保留
 - 題型代碼：`"tf"`（是非題）、`"mc"`（選擇題）
 - 答案格式：`"O"/"X"`（是非）、`"1"/"2"/"3"/"4"`（選擇，選項文字為 `"(1) ..."`）
-- 所有 timestamp 使用 UTC `server_default=func.now()`
-
-## 環境變數
-
-- `DATABASE_URL` — PostgreSQL 連線字串
+- 作答評分在瀏覽器端進行；本次練習存 sessionStorage，跨練習統計存 localStorage 的 `gpa_stats`
 
 ## Skill routing
 
