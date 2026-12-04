@@ -157,7 +157,8 @@ class TestPDFParser:
         ]
         records = _parse_tf_questions(lines, category_id=1)
         assert len(records) == 1
-        assert "物價調整編列費用" in records[0].question_text
+        # 換行處不能多出空格
+        assert "當時物價編列，亦應" in records[0].question_text
 
     def test_parse_mc_questions(self):
         from src.ingestion.pdf_parser import _parse_mc_questions
@@ -184,8 +185,8 @@ class TestPDFParser:
         records = _parse_mc_questions(lines, category_id=1)
         assert len(records) == 1
         assert records[0].correct_answer == "4"
-        assert records[0].options is not None
-        assert len(records[0].options) == 4
+        assert records[0].question_text.endswith("基本設計階段審議之重點？")
+        assert records[0].options == ["(1) 經費合理性。", "(2) 技術可行性。", "(3) 期程妥適性。", "(4) 以上皆是。"]
 
     def test_extract_regulation(self):
         from src.ingestion.pdf_parser import _extract_regulation
