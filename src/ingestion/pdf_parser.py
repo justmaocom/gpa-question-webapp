@@ -106,6 +106,14 @@ def _split_sections(lines: list[str]) -> tuple[list[str], list[str]]:
     return tf_lines, mc_lines
 
 
+def _join_lines(parts: list[str]) -> str:
+    """Join a question's wrapped lines. Chinese wraps mid-word, so only a break between ASCII characters gets a space."""
+    text = parts[0]
+    for part in parts[1:]:
+        text += (" " if text[-1:].isascii() and part[0].isascii() else "") + part
+    return text.strip()
+
+
 def _parse_tf_questions(lines: list[str], category_id: int) -> list[QuestionRecord]:
     """Parse true/false question lines."""
     records: list[QuestionRecord] = []
@@ -114,7 +122,7 @@ def _parse_tf_questions(lines: list[str], category_id: int) -> list[QuestionReco
 
     def _save():
         if current_answer and current_text_parts:
-            text = " ".join(current_text_parts).strip()
+            text = _join_lines(current_text_parts)
             records.append(
                 QuestionRecord(
                     category_id=category_id,
@@ -151,7 +159,7 @@ def _parse_mc_questions(lines: list[str], category_id: int) -> list[QuestionReco
 
     def _save():
         if current_answer_num and current_text_parts:
-            full_text = " ".join(current_text_parts).strip()
+            full_text = _join_lines(current_text_parts)
             question_text, options = _extract_mc_options(full_text)
             records.append(
                 QuestionRecord(
