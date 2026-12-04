@@ -3,7 +3,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.ingestion.base import QuestionRecord, upsert_questions
+from src.ingestion.base import QuestionRecord, merge_questions, upsert_questions
 from src.models.database import Question
 
 
@@ -107,6 +107,89 @@ class TestUpsertQuestions:
         stats = upsert_questions(db, records)
         assert stats["new"] == 2
         assert db.query(Question).filter(Question.deleted_at.is_(None)).count() == 2
+
+
+class TestMergeQuestions:
+    def test_writes_question_fields(self):
+        r = QuestionRecord(category_id=1, question_type="mc", question_text="題幹",
+                           correct_answer="2", options=["(1) 甲", "(2) 乙", "(3) 丙", "(4) 丁"],
+                           regulation_ref="第1條")
+        assert merge_questions([], [r]) == [{
+            "category_id": 1, "question_type": "mc", "question_text": "題幹",
+            "options": ["(1) 甲", "(2) 乙", "(3) 丙", "(4) 丁"], "correct_answer": "2",
+        }]
+
+    def test_idempotent_on_repeat(self):
+        records = [QuestionRecord(category_id=1, question_type="tf", question_text="重複問題", correct_answer="O")]
+        once = merge_questions([], records)
+        assert merge_questions(once, records) == once
+
+    def test_replaces_affected_category_only(self):
+        old = merge_questions([], [
+            QuestionRecord(category_id=1, question_type="tf", question_text="會被刪除", correct_answer="O"),
+            QuestionRecord(category_id=2, question_type="tf", question_text="其他類別", correct_answer="X"),
+        ])
+        merged = merge_questions(old, [
+            QuestionRecord(category_id=1, question_type="tf", question_text="會保留", correct_answer="X"),
+        ])
+        assert [q["question_text"] for q in merged] == ["會保留", "其他類別"]
+
+    def test_updates_changed_answer(self):
+        old = merge_questions([], [QuestionRecord(category_id=1, question_type="tf", question_text="更新問題", correct_answer="O")])
+        merged = merge_questions(old, [QuestionRecord(category_id=1, question_type="tf", question_text="更新問題", correct_answer="X")])
+        assert [q["correct_answer"] for q in merged] == ["X"]
+
+    def test_collapses_duplicates(self):
+        r = QuestionRecord(category_id=1, question_type="tf", question_text="唯一問題", correct_answer="O")
+        assert len(merge_questions([], [r, r])) == 1
+
+    def test_mc_same_stem_different_options_not_merged(self):
+        records = [
+            QuestionRecord(category_id=1, question_type="mc", question_text="下列敘述何者正確？",
+                           correct_answer="3", options=["(1) 甲", "(2) 乙", "(3) 丙", "(4) 丁"]),
+            QuestionRecord(category_id=1, question_type="mc", question_text="下列敘述何者正確？",
+                           correct_answer="1", options=["(1) 子", "(2) 丑", "(3) 寅", "(4) 卯"]),
+        ]
+        assert len(merge_questions([], records)) == 2
+
+
+class TestExportCommand:
+    def _write_docx(self, path, lines):
+        from docx import Document
+
+        doc = Document()
+        for line in lines:
+            doc.add_paragraph(line)
+        doc.save(path)
+
+    def _export(self, monkeypatch, *argv):
+        from src.ingestion import cli
+
+        monkeypatch.setattr("sys.argv", ["cli", "export", *argv])
+        cli.main()
+
+    def test_export_merges_categories_across_runs(self, tmp_path, monkeypatch):
+        import json
+
+        out = tmp_path / "questions.json"
+        cat1, cat2 = tmp_path / "c1", tmp_path / "c2"
+        cat1.mkdir()
+        cat2.mkdir()
+        self._write_docx(cat1 / "a.docx", ["是非題", "1 O 第一類問題。"])
+        self._write_docx(cat2 / "b.docx", [
+            "選擇題", "1 3 第二類問題？ (1)甲。 (2)乙。 (3)丙。 (4)丁。",
+        ])
+
+        self._export(monkeypatch, "--input", str(cat1), "--category", "1", "--output", str(out))
+        self._export(monkeypatch, "--input", str(cat2), "--category", "2", "--output", str(out))
+
+        data = json.loads(out.read_text("utf-8"))
+        assert len(data["categories"]) == 14
+        assert data["categories"][0] == {"id": 1, "name": "政府採購全生命週期概論"}
+        assert [(q["category_id"], q["question_type"], q["correct_answer"]) for q in data["questions"]] == [
+            (1, "tf", "O"), (2, "mc", "3"),
+        ]
+        assert data["questions"][1]["options"][2].startswith("(3)")
 
 
 class TestPDFParser:

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>採購法題庫練習</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><a href="./">採購法題庫練習</a></h1>
+            <nav class="nav">
+                <a href="./" class="active">練習</a>
+                <a href="weakness.html">弱項分析</a>
+                <a href="https://github.com/7a6ac0/gpa-question-webapp" target="_blank" rel="noopener noreferrer" class="github-link" title="GitHub">
+                    <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    <span id="github-stars" class="github-stars"></span>
+                </a>
+            </nav>
+        </header>
+        <main>
+            <section class="categories" id="category-section">
+                <div class="cat-header">
+                    <h2>選擇練習類別</h2>
+                    <button class="btn btn-outline btn-sm" id="toggle-all-btn" onclick="toggleAll()">全選</button>
+                </div>
+                <div class="cat-grid" id="cat-grid">
+                    <p class="loading">載入中...</p>
+                </div>
+
+                <div class="controls">
+                    <select id="question-type">
+                        <option value="">題型：全部</option>
+                        <option value="tf">是非題</option>
+                        <option value="mc">選擇題</option>
+                    </select>
+                    <select id="question-count">
+                        <option value="10" selected>10 題</option>
+                        <option value="20">20 題</option>
+                        <option value="50">50 題</option>
+                        <option value="100">100 題</option>
+                        <option value="0">全部</option>
+                    </select>
+                    <button class="btn btn-primary" id="start-btn" onclick="startPractice()">開始練習</button>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="app.js"></script>
+<script>
+const selectedCategories = new Set();
+let allCategoryIds = [];
+let data;
+
+function toggleAll() {
+    const cards = document.querySelectorAll('.cat-card');
+    const allSelected = selectedCategories.size === allCategoryIds.length;
+
+    cards.forEach(card => {
+        const id = parseInt(card.dataset.id);
+        if (allSelected) {
+            selectedCategories.delete(id);
+            card.classList.remove('selected');
+        } else {
+            selectedCategories.add(id);
+            card.classList.add('selected');
+        }
+    });
+
+    document.getElementById('toggle-all-btn').textContent = allSelected ? '全選' : '取消全選';
+}
+
+function updateToggleBtn() {
+    const btn = document.getElementById('toggle-all-btn');
+    btn.textContent = selectedCategories.size === allCategoryIds.length ? '取消全選' : '全選';
+}
+
+async function loadCategories() {
+    const grid = document.getElementById('cat-grid');
+    const res = await fetch('questions.json');
+    if (!res.ok) {
+        grid.innerHTML = '<p class="loading">無法載入題庫</p>';
+        return;
+    }
+    data = await res.json();
+    grid.innerHTML = '';
+
+    allCategoryIds = data.categories.map(c => c.id);
+
+    data.categories.forEach(cat => {
+        const questions = data.questions.filter(q => q.category_id === cat.id);
+        const tfCount = questions.filter(q => q.question_type === 'tf').length;
+        const card = document.createElement('div');
+        card.className = 'cat-card';
+        card.dataset.id = cat.id;
+        card.innerHTML = `
+            <div class="cat-card-left">
+                <span class="check"></span>
+                <span class="name">${cat.name}</span>
+            </div>
+            <div class="count-group">
+                <span class="count">是非 ${tfCount}</span>
+                <span class="count">選擇 ${questions.length - tfCount}</span>
+            </div>
+        `;
+        card.addEventListener('click', () => toggleCategory(card, cat.id));
+        grid.appendChild(card);
+    });
+}
+
+function toggleCategory(card, id) {
+    if (selectedCategories.has(id)) {
+        selectedCategories.delete(id);
+        card.classList.remove('selected');
+    } else {
+        selectedCategories.add(id);
+        card.classList.add('selected');
+    }
+    updateToggleBtn();
+}
+
+function startPractice() {
+    if (selectedCategories.size === 0) {
+        alert('請至少選擇一個類別');
+        return;
+    }
+
+    const type = document.getElementById('question-type').value;
+    const count = parseInt(document.getElementById('question-count').value);
+    const pool = data.questions.filter(
+        q => selectedCategories.has(q.category_id) && (!type || q.question_type === type)
+    );
+
+    if (pool.length === 0) {
+        alert('所選類別沒有符合的題目');
+        return;
+    }
+
+    // Fisher-Yates shuffle
+    for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+
+    const names = Object.fromEntries(data.categories.map(c => [c.id, c.name]));
+    const questions = pool.slice(0, count || pool.length)
+        .map(q => ({...q, category_name: names[q.category_id]}));
+
+    sessionStorage.setItem('practice_questions', JSON.stringify(questions));
+    sessionStorage.removeItem('practice_answers');
+    window.location.href = 'practice.html';
+}
+
+async function applyWeakParams() {
+    const params = new URLSearchParams(window.location.search);
+    const weak = params.get('weak');
+    if (!weak) return;
+
+    const ids = weak.split(',').map(Number).filter(Boolean);
+    if (ids.length === 0) return;
+
+    // Wait for categories to load
+    await loadCategories();
+
+    const cards = document.querySelectorAll('.cat-card');
+    cards.forEach(card => {
+        const id = parseInt(card.dataset.id);
+        if (ids.includes(id)) {
+            selectedCategories.add(id);
+            card.classList.add('selected');
+        }
+    });
+    updateToggleBtn();
+
+    // Clean URL
+    window.history.replaceState({}, '', window.location.pathname);
+}
+
+// Init: check for weak params, otherwise just load categories
+const params = new URLSearchParams(window.location.search);
+if (params.has('weak')) {
+    applyWeakParams();
+} else {
+    loadCategories();
+}
+</script>
+</body>
+</html>

@@ -40,6 +40,35 @@ def compute_source_hash(
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
+def merge_questions(existing: list[dict], records: list[QuestionRecord]) -> list[dict]:
+    """Replace the questions of every category in `records`; keep other categories as-is."""
+    unique: dict[str, QuestionRecord] = {}
+    for r in records:
+        if r.source_hash in unique:
+            logger.warning(
+                "Duplicate question in source (category %d, %s): %s",
+                r.category_id,
+                r.question_type,
+                r.question_text[:50],
+            )
+        unique[r.source_hash] = r
+
+    affected = {r.category_id for r in records}
+    kept = [q for q in existing if q["category_id"] not in affected]
+    new = [
+        {
+            "category_id": r.category_id,
+            "question_type": r.question_type,
+            "question_text": r.question_text,
+            "options": r.options,
+            "correct_answer": r.correct_answer,
+        }
+        for r in unique.values()
+    ]
+    # Stable sort keeps the source order within each category
+    return sorted(kept + new, key=lambda q: q["category_id"])
+
+
 def upsert_questions(db: Session, records: list[QuestionRecord]) -> dict:
     """Upsert questions into the database. Returns summary stats."""
     stats = {"new": 0, "updated": 0, "unchanged": 0, "soft_deleted": 0}
