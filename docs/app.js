@@ -13,7 +13,7 @@ function percent(correct, total) {
     return total > 0 ? Math.round(correct / total * 1000) / 10 : 0;
 }
 
-fetch('https://api.github.com/repos/7a6ac0/gpa-question-webapp')
+fetch('https://api.github.com/repos/justmaocom/gpa-question-webapp')
     .then(r => r.json())
     .then(data => {
         if (data.stargazers_count !== undefined) {
