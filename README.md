@@ -39,14 +39,16 @@ open http://localhost:8000
 題庫來源為 PCC 公開的 PDF 檔案，放置於 `data/` 目錄。CLI 支援 PDF 與 DOCX 格式：
 
 ```bash
-# 匯入 data/ 內所有檔案（檔名開頭的數字當作類別，例如 01_xxx.pdf）
+# 匯入 data/ 內所有檔案（依檔名裡的類別名稱對應類別，PCC 下載的原檔名即可）
 python -m src.ingestion.cli export --input ./data
 
-# 檔名沒有類別編號時，指定類別
+# 檔名不含類別名稱時，指定類別
 python -m src.ingestion.cli export --input ./data/01 --category 1
 ```
 
 每次匯出只取代這次匯入類別的題目，其他類別保留，所以可以一次匯入一個類別。
+
+`downloaded_on` 取本次解析檔案中最新的修改時間（即下載日期），首頁頁尾會顯示「題庫於 YYYY 年 M 月 D 日下載並產出」。
 
 14 個類別對應的 PDF 檔案，來源為[公共工程委員會採購專業人員題庫](https://web.pcc.gov.tw/psms/plrtqdm/questionPublic/indexReadQuestion)：
 
@@ -95,7 +97,8 @@ src/ingestion/
   "questions": [
     {"category_id": 1, "question_type": "mc", "question_text": "...",
      "options": ["(1) ...", "(2) ...", "(3) ...", "(4) ..."], "correct_answer": "2"}
-  ]
+  ],
+  "downloaded_on": "2026-12-04"
 }
 ```
 
