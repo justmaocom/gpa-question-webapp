@@ -106,7 +106,8 @@ class TestExportCommand:
 
         data = json.loads(out.read_text("utf-8"))
         assert len(data["categories"]) == 14
-        assert data["categories"][0] == {"id": 1, "name": "政府採購全生命週期概論"}
+        assert data["categories"][0]["name"] == "政府採購全生命週期概論"
+        assert data["categories"][2] == {"id": 3, "name": "政府採購法之履約管理及驗收"}
         assert [(q["category_id"], q["question_type"], q["correct_answer"]) for q in data["questions"]] == [
             (1, "tf", "O"), (2, "mc", "3"),
         ]
@@ -128,7 +129,51 @@ class TestExportCommand:
 
         data = json.loads(out.read_text("utf-8"))
         assert sorted(q["category_id"] for q in data["questions"]) == [1, 8]
-        assert data["downloaded_on"] == "2026-12-04"
+        assert data["downloaded_on"] == "2026-12-03"
+
+    def _export_dated(self, monkeypatch, tmp_path, out, category, day):
+        """Export one category from a file dated 2026-12-<day>; return the dates written."""
+        import json
+        import os
+        from datetime import datetime
+
+        src = tmp_path / f"c{category}-{day}"
+        src.mkdir()
+        self._write_docx(src / "a.docx", ["是非題", f"1 O 第 {category} 類問題。"])
+        t = datetime(2026, 12, day, 12).timestamp()
+        os.utime(src / "a.docx", (t, t))
+        self._export(monkeypatch, "--input", str(src), "--category", str(category), "--output", str(out))
+        data = json.loads(out.read_text("utf-8"))
+        return data["downloaded_on"], {
+            c["id"]: c["downloaded_on"] for c in data["categories"] if "downloaded_on" in c
+        }
+
+    def test_downloaded_on_is_the_oldest_category(self, tmp_path, monkeypatch):
+        out = tmp_path / "questions.json"
+
+        assert self._export_dated(monkeypatch, tmp_path, out, 1, 3) == ("2026-12-03", {1: "2026-12-03"})
+        # Importing category 2 alone must not move the baseline past category 1.
+        assert self._export_dated(monkeypatch, tmp_path, out, 2, 5) == (
+            "2026-12-03", {1: "2026-12-03", 2: "2026-12-05"},
+        )
+        assert self._export_dated(monkeypatch, tmp_path, out, 1, 6) == (
+            "2026-12-05", {1: "2026-12-06", 2: "2026-12-05"},
+        )
+
+    def test_downloaded_on_falls_back_to_top_level_date(self, tmp_path, monkeypatch):
+        import json
+
+        out = tmp_path / "questions.json"
+        out.write_text(json.dumps({
+            "categories": [{"id": 1, "name": "甲"}, {"id": 2, "name": "乙"}],
+            "questions": [{"category_id": 1, "question_type": "tf", "question_text": "舊題",
+                           "options": [], "correct_answer": "O"}],
+            "downloaded_on": "2026-12-01",
+        }), "utf-8")
+
+        assert self._export_dated(monkeypatch, tmp_path, out, 2, 5) == (
+            "2026-12-01", {1: "2026-12-01", 2: "2026-12-05"},
+        )
 
 
 class TestPDFParser:
