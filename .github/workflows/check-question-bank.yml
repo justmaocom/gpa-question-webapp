@@ -26,4 +26,4 @@ jobs:
           [ "$open" -eq 0 ] || exit 0
           gh issue create --title "題庫有新版" --body "$(head -1 <<<"$out")
 
-          到[工程會題庫](https://web.pcc.gov.tw/psms/plrtqdm/questionPublic/indexReadQuestion)重新下載 PDF 並執行 \`export\`，完成後關閉這個 issue。"
+          到[工程會題庫](https://web.pcc.gov.tw/psms/plrtqdm/questionPublic/indexReadQuestion)重新下載全部類別的 PDF 並執行 \`export\`，完成後關閉這個 issue。"

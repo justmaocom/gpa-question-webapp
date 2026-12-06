@@ -38,7 +38,7 @@ def export_command(args: argparse.Namespace) -> None:
     logger.info("Found %d files to parse", len(files))
 
     all_records: list[QuestionRecord] = []
-    newest_mtime = 0.0
+    downloaded: dict[int, str] = {}  # category id -> download date of its oldest file in this run
     for filepath in sorted(files):
         if args.category:
             category_id = args.category
@@ -61,19 +61,33 @@ def export_command(args: argparse.Namespace) -> None:
             continue
 
         all_records.extend(records)
-        newest_mtime = max(newest_mtime, filepath.stat().st_mtime)
+        if records:
+            # shortcut: mtime stands in for the download date, read the PDF's 資料產生日期 line if files get copied without their timestamps
+            day = date.fromtimestamp(filepath.stat().st_mtime).isoformat()
+            downloaded[category_id] = min(day, downloaded.get(category_id, day))
 
     if not all_records:
         logger.warning("No questions parsed from any file.")
         return
 
     output = Path(args.output)
-    existing = json.loads(output.read_text("utf-8"))["questions"] if output.exists() else []
+    old = json.loads(output.read_text("utf-8")) if output.exists() else {}
+    # Categories kept from the last export keep their own date. A file written before
+    # per-category dates existed has only the top-level one, so they fall back to it.
+    # Only categories that have questions get a date.
+    imported = {q["category_id"] for q in old.get("questions", [])}
+    dates = {
+        c["id"]: c.get("downloaded_on", old.get("downloaded_on"))
+        for c in old.get("categories", [])
+        if c["id"] in imported
+    } | downloaded
     data = {
-        "categories": CATEGORIES,
-        "questions": merge_questions(existing, all_records),
-        # shortcut: mtime stands in for the download date, read the PDF's 資料產生日期 line if files get copied without their timestamps
-        "downloaded_on": date.fromtimestamp(newest_mtime).isoformat(),
+        "categories": [
+            {**c, "downloaded_on": dates[c["id"]]} if dates.get(c["id"]) else c for c in CATEGORIES
+        ],
+        "questions": merge_questions(old.get("questions", []), all_records),
+        # The oldest category, so checking for updates since this date covers every category.
+        "downloaded_on": min(d for d in dates.values() if d),
     }
     output.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), "utf-8")
     logger.info("Wrote %d questions to %s", len(data["questions"]), output)

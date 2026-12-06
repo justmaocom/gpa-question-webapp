@@ -48,7 +48,7 @@ python -m src.ingestion.cli export --input ./data/01 --category 1
 
 每次匯出只取代這次匯入類別的題目，其他類別保留，所以可以一次匯入一個類別。
 
-`downloaded_on` 取本次解析檔案中最新的修改時間（即下載日期），首頁頁尾會顯示「題庫於 YYYY 年 M 月 D 日下載並產出」。
+每個類別各自記錄 `downloaded_on`，取該類別檔案的修改時間（即下載日期）。最上層的 `downloaded_on` 是所有類別中最舊的一個：首頁頁尾會顯示「題庫於 YYYY 年 M 月 D 日下載並產出」，檢查新版也以它為基準。
 
 ### 檢查題庫是否有新版
 
@@ -58,7 +58,7 @@ bash scripts/check-update.sh
 
 用 `downloaded_on` 去查工程會題庫的「更新日期」與「建立日期」，再比對總題數（抓刪題）。結束代碼：`0` 沒有新版、`1` 有新版、`2` 檢查本身失敗（工程會網頁改版或連不上）。
 
-GitHub Actions（`.github/workflows/check-question-bank.yml`）每週一 09:00 自動執行一次，也可以在 Actions 頁面手動執行。有新版時會開一個標題為「題庫有新版」的 issue（已有未關閉的就不重複開），重新下載 PDF 並 `export` 後關閉它即可；檢查本身失敗時工作會失敗，GitHub 會寄信通知。repo 必須啟用 Issues 功能。
+GitHub Actions（`.github/workflows/check-question-bank.yml`）每週一 09:00 自動執行一次，也可以在 Actions 頁面手動執行。有新版時會開一個標題為「題庫有新版」的 issue（已有未關閉的就不重複開），重新下載全部類別的 PDF 並 `export` 後關閉它即可（只匯入部分類別的話，基準日期不會前進，下次檢查仍會回報有新版）；檢查本身失敗時工作會失敗，GitHub 會寄信通知。repo 必須啟用 Issues 功能。
 
 14 個類別對應的 PDF 檔案，來源為[公共工程委員會採購專業人員題庫](https://web.pcc.gov.tw/psms/plrtqdm/questionPublic/indexReadQuestion)：
 
@@ -103,7 +103,7 @@ src/ingestion/
 
 ```json
 {
-  "categories": [{"id": 1, "name": "政府採購全生命週期概論"}],
+  "categories": [{"id": 1, "name": "政府採購全生命週期概論", "downloaded_on": "2026-12-04"}],
   "questions": [
     {"category_id": 1, "question_type": "mc", "question_text": "...",
      "options": ["(1) ...", "(2) ...", "(3) ...", "(4) ..."], "correct_answer": "2"}
