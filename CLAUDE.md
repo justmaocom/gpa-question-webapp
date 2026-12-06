@@ -22,7 +22,7 @@ uv run pytest tests/                                     # 執行測試
 - 網站內所有連結與 fetch 都用相對路徑，因為 GitHub Pages 會把網站放在 `/<repo>/` 子路徑
 - 題目以 `source_hash`（SHA256 of category + type + text，選擇題再加上 options）去重
 - `export` 只取代本次匯入類別的題目，其他類別保留
-- `export` 依檔名裡的類別名稱（`CATEGORIES` 的 `name`）對應類別，PCC 下載的原檔名不用改
+- `export` 依檔名裡的類別名稱（`CATEGORIES` 的 `name`）對應類別，PCC 下載的原檔名不用改；`downloaded_on` 取本次解析檔案中最新的修改時間
 - 題型代碼：`"tf"`（是非題）、`"mc"`（選擇題）
 - 答案格式：`"O"/"X"`（是非）、`"1"/"2"/"3"/"4"`（選擇，選項文字為 `"(1) ..."`）
 - 作答評分在瀏覽器端進行；本次練習存 sessionStorage，跨練習統計存 localStorage 的 `gpa_stats`

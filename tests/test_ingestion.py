@@ -114,15 +114,21 @@ class TestExportCommand:
 
     def test_export_detects_category_from_filename(self, tmp_path, monkeypatch):
         import json
+        import os
+        from datetime import datetime
 
         out = tmp_path / "questions.json"
         self._write_docx(tmp_path / "採購契約題庫.docx", ["是非題", "1 O 契約問題。"])
         self._write_docx(tmp_path / "01_政府採購全生命週期概論題庫.docx", ["是非題", "1 X 概論問題。"])
+        for name, day in [("採購契約題庫.docx", 3), ("01_政府採購全生命週期概論題庫.docx", 4)]:
+            t = datetime(2026, 12, day, 12).timestamp()
+            os.utime(tmp_path / name, (t, t))
 
         self._export(monkeypatch, "--input", str(tmp_path), "--output", str(out))
 
         data = json.loads(out.read_text("utf-8"))
         assert sorted(q["category_id"] for q in data["questions"]) == [1, 8]
+        assert data["downloaded_on"] == "2026-12-04"
 
 
 class TestPDFParser:

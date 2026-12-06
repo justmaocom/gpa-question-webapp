@@ -49,6 +49,7 @@
             </section>
         </main>
         <footer class="footer">
+            <div id="bank-date"></div>
             由 <a href="https://justmao.com/">JustMao</a> 製作 · <a href="https://justmao.com/posts/gpa-question-webapp-study-loop/">這個題庫網站是怎麼做的</a>
         </footer>
     </div>
@@ -90,6 +91,10 @@ async function loadCategories() {
     }
     data = await res.json();
     grid.innerHTML = '';
+    if (data.downloaded_on) {
+        const [y, m, d] = data.downloaded_on.split('-').map(Number);
+        document.getElementById('bank-date').textContent = `題庫於 ${y} 年 ${m} 月 ${d} 日下載並產出`;
+    }
 
     allCategoryIds = data.categories.map(c => c.id);
 

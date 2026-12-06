@@ -8,6 +8,7 @@ import argparse
 import json
 import logging
 import sys
+from datetime import date
 from pathlib import Path
 
 from src.ingestion.base import CATEGORIES, QuestionRecord, merge_questions
@@ -37,6 +38,7 @@ def export_command(args: argparse.Namespace) -> None:
     logger.info("Found %d files to parse", len(files))
 
     all_records: list[QuestionRecord] = []
+    newest_mtime = 0.0
     for filepath in sorted(files):
         if args.category:
             category_id = args.category
@@ -59,6 +61,7 @@ def export_command(args: argparse.Namespace) -> None:
             continue
 
         all_records.extend(records)
+        newest_mtime = max(newest_mtime, filepath.stat().st_mtime)
 
     if not all_records:
         logger.warning("No questions parsed from any file.")
@@ -69,6 +72,8 @@ def export_command(args: argparse.Namespace) -> None:
     data = {
         "categories": CATEGORIES,
         "questions": merge_questions(existing, all_records),
+        # shortcut: mtime stands in for the download date, read the PDF's 資料產生日期 line if files get copied without their timestamps
+        "downloaded_on": date.fromtimestamp(newest_mtime).isoformat(),
     }
     output.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), "utf-8")
     logger.info("Wrote %d questions to %s", len(data["questions"]), output)
