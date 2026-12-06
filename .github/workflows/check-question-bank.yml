@@ -1,0 +1,29 @@
+name: 檢查題庫是否有新版
+
+# 有新版時開一個 issue；檢查本身失敗時這個工作會失敗，GitHub 會寄信通知。
+on:
+  schedule:
+    - cron: '0 1 * * 1'  # 每週一 09:00（台北時間）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          out=$(bash scripts/check-update.sh) && code=0 || code=$?
+          echo "$out"
+          [ "$code" -eq 1 ] || exit "$code"
+          # 已經有未關閉的通知 issue 就不重複開
+          open=$(gh issue list --limit 100 --json title --jq 'map(select(.title == "題庫有新版")) | length')
+          [ "$open" -eq 0 ] || exit 0
+          gh issue create --title "題庫有新版" --body "$(head -1 <<<"$out")
+
+          到[工程會題庫](https://web.pcc.gov.tw/psms/plrtqdm/questionPublic/indexReadQuestion)重新下載 PDF 並執行 \`export\`，完成後關閉這個 issue。"
