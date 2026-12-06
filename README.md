@@ -39,10 +39,10 @@ open http://localhost:8000
 題庫來源為 PCC 公開的 PDF 檔案，放置於 `data/` 目錄。CLI 支援 PDF 與 DOCX 格式：
 
 ```bash
-# 匯入 data/ 內所有檔案（檔名開頭的數字當作類別，例如 01_xxx.pdf）
+# 匯入 data/ 內所有檔案（依檔名裡的類別名稱對應類別，PCC 下載的原檔名即可）
 python -m src.ingestion.cli export --input ./data
 
-# 檔名沒有類別編號時，指定類別
+# 檔名不含類別名稱時，指定類別
 python -m src.ingestion.cli export --input ./data/01 --category 1
 ```
 

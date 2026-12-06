@@ -19,21 +19,8 @@ logger = logging.getLogger(__name__)
 
 
 def detect_category_id(filepath: Path) -> int | None:
-    """Try to detect category ID from filename.
-
-    Expected patterns: '01_xxx.pdf', 'category_01.pdf', etc.
-    Falls back to None if not detectable.
-    """
-    import re
-
-    name = filepath.stem
-    # Try to find a leading 2-digit number
-    match = re.match(r"(\d{1,2})", name)
-    if match:
-        num = int(match.group(1))
-        if num in {c["id"] for c in CATEGORIES}:
-            return num
-    return None
+    """Return the ID of the category whose name appears in the filename, else None."""
+    return next((c["id"] for c in CATEGORIES if c["name"] in filepath.stem), None)
 
 
 def export_command(args: argparse.Namespace) -> None:
