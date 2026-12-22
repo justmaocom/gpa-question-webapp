@@ -111,6 +111,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     cursor: pointer;
     transition: border-color 0.15s, background 0.15s;
     background: white;
@@ -125,7 +126,7 @@ body {
     min-width: 0;
 }
 
-.cat-card .name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cat-card .name { font-size: 14px; font-weight: 500; }
 .cat-card .count-group {
     display: flex;
     gap: 6px;
