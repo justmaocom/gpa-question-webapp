@@ -5,16 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>弱項分析 - 採購法題庫練習</title>
     <link rel="icon" type="image/png" href="icon.png">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
+    <nav class="site-nav" aria-label="JustMao">
+        <div class="container">
+            <a href="https://justmao.com/" class="site-brand"><img src="avatar.svg" width="24" height="24" alt="">JustMao</a>
+            <a href="https://justmao.com/blog/">文章</a>
+            <a href="https://justmao.com/projects/">專案</a>
+            <a href="https://justmao.com/newsletter/">電子報</a>
+            <a href="https://justmao.com/about/">關於我</a>
+        </div>
+    </nav>
     <div class="container">
         <header class="header">
             <h1><a href="./">採購法題庫練習</a></h1>
-            <nav class="nav">
+            <nav class="nav" aria-label="題庫">
                 <a href="./">練習</a>
                 <a href="weakness.html" class="active">弱項分析</a>
-                <a href="https://justmao.com/">部落格</a>
                 <a href="https://github.com/justmaocom/gpa-question-webapp" target="_blank" rel="noopener noreferrer" class="github-link" title="GitHub">
                     <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
                     <span id="github-stars" class="github-stars"></span>
@@ -26,10 +34,45 @@
                 <p class="loading" id="loading">載入分析中...</p>
             </section>
         </main>
-        <footer class="footer">
-            由 <a href="https://justmao.com/">JustMao</a> 製作 · <a href="https://justmao.com/posts/gpa-question-webapp-study-loop/">這個題庫網站是怎麼做的</a>
-        </footer>
     </div>
+    <footer class="site-footer">
+        <div class="container">
+            <div class="site-links">
+                <a href="https://justmao.com/" class="site-brand"><img src="avatar.svg" width="36" height="36" alt="">JustMao</a>
+                <nav aria-labelledby="footer-learn">
+                    <h2 id="footer-learn">學習</h2>
+                    <ul>
+                        <li><a href="https://justmao.com/blog/">文章</a></li>
+                        <li><a href="https://justmao.com/#series">系列</a></li>
+                    </ul>
+                </nav>
+                <nav aria-labelledby="footer-explore">
+                    <h2 id="footer-explore">瀏覽</h2>
+                    <ul>
+                        <li><a href="https://justmao.com/projects/">專案</a></li>
+                        <li><a href="https://justmao.com/categories/">分類</a></li>
+                        <li><a href="https://justmao.com/tags/">標籤</a></li>
+                        <li><a href="https://justmao.com/archives/">封存</a></li>
+                        <li><a href="https://justmao.com/newsletter/">電子報</a></li>
+                    </ul>
+                </nav>
+                <nav aria-labelledby="footer-connect">
+                    <h2 id="footer-connect">聯繫</h2>
+                    <ul>
+                        <li><a href="https://justmao.com/about/">關於我</a></li>
+                        <li><a href="https://github.com/justmaocom" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+                        <li><a href="https://twitter.com/justmaocom" target="_blank" rel="noopener noreferrer">X / Twitter</a></li>
+                        <li><a href="javascript:void(location.href = 'mailto:' + ['contact','justmao.com'].join('@'))">Email</a></li>
+                        <li><a href="https://justmao.com/feed.xml">RSS</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="site-legal">
+                <span>由 <a href="https://justmao.com/">JustMao</a> 製作 · <a href="https://justmao.com/posts/gpa-question-webapp-study-loop/">這個題庫網站是怎麼做的</a></span>
+                <a href="https://justmao.com/privacy/">隱私權政策</a>
+            </div>
+        </div>
+    </footer>
     <script src="app.js"></script>
 <script>
 function loadWeakness() {

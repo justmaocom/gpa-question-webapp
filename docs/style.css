@@ -13,6 +13,38 @@ body {
     padding: 0 16px;
 }
 
+/* 站台列與頁尾共用（外觀取自部落格 justmao.com） */
+html { background: #fffefa; } /* 頁面比視窗短時，頁尾底色延伸到視窗底部 */
+.site-nav, .site-footer { background: #fffefa; color: #262628; }
+.site-nav a, .site-footer a { text-decoration: none; }
+.site-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 750;
+    letter-spacing: -0.045em;
+}
+.site-brand img { border-radius: 50%; }
+
+/* 站台列 */
+.site-nav {
+    border-bottom: 1px solid #dcdcda;
+    font-size: 14px;
+    font-weight: 550;
+}
+.site-nav .container {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 3vw, 24px);
+}
+.site-nav a { color: inherit; padding: 8px 0; }
+.site-nav a:hover {
+    color: #b7400b;
+    text-decoration: underline 2px;
+    text-underline-offset: 7px;
+}
+.site-nav .site-brand { margin-right: auto; font-size: 16px; }
+
 /* Header */
 .header {
     padding: 20px 0;
@@ -50,16 +82,34 @@ body {
 }
 .github-stars:empty { display: none; }
 
-/* Footer */
-.footer {
-    margin-top: 40px;
-    padding: 20px 0;
-    border-top: 1px solid #eee;
-    font-size: 14px;
-    color: #666;
-    text-align: center;
+/* 頁尾 */
+.site-footer {
+    margin-top: 48px;
+    border-top: 2px solid #262628;
+    font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace;
 }
-.footer a { color: #2563eb; }
+.site-footer a { color: #2955ad; }
+.site-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.site-footer .site-brand { color: inherit; font-size: 18px; }
+.site-footer h2 { font-size: inherit; margin-bottom: 8px; }
+.site-footer ul { list-style: none; }
+.site-footer li a { display: inline-block; padding: 5px 0; }
+.site-links {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    place-items: start;
+    gap: 24px;
+    padding: 28px 0;
+}
+.site-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 18px 0;
+    border-top: 1px solid #dcdcda;
+    font-size: 13px;
+    color: #686764;
+}
 
 /* Buttons */
 .btn {
@@ -404,6 +454,8 @@ body {
     .stats-row { grid-template-columns: 1fr; }
     .controls { flex-direction: column; align-items: stretch; }
     .controls .btn { margin-left: 0; }
-    .header { flex-direction: column; gap: 12px; align-items: flex-start; }
+    .header { padding: 12px 0; margin-bottom: 16px; }
+    .header h1 { font-size: 16px; }
     .score-card .score { font-size: 36px; }
+    .site-links { grid-template-columns: 1fr 1fr; }
 }
