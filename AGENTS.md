@@ -16,7 +16,7 @@ bash scripts/check-update.sh                             # 檢查工程會題庫
 
 - `docs/` — GitHub Pages 網站：4 個 HTML 頁面、共用 `app.js`、`style.css`、`questions.json`
 - `src/ingestion/` — PDF/DOCX 解析、`export` CLI、類別清單（`base.py` 的 `CATEGORIES`）
-- `tests/` — pytest 測試（解析與匯出）
+- `tests/` — pytest 測試（解析、匯出、四個頁面的共用標記）
 - `scripts/check-update.sh` — 以 `downloaded_on` 查工程會題庫有無異動；`.github/workflows/check-question-bank.yml` 每週一排程執行，有新版時開 issue、檢查失敗時工作失敗
 
 ## 關鍵慣例
@@ -28,6 +28,8 @@ bash scripts/check-update.sh                             # 檢查工程會題庫
 - 題型代碼：`"tf"`（是非題）、`"mc"`（選擇題）
 - 答案格式：`"O"/"X"`（是非）、`"1"/"2"/"3"/"4"`（選擇，選項文字為 `"(1) ..."`）
 - 作答評分在瀏覽器端進行；本次練習存 sessionStorage，跨練習統計存 localStorage 的 `gpa_stats`
+- 站台列（`.site-nav`）與頁尾（`.site-footer`）手抄自部落格 justmao.com，四個頁面要保持一致；部落格改版時只跟進連結，不跟進樣式
+- 改 `style.css` 時把四個頁面的 `style.css?v=` 加一，因為它會被快取 4 小時
 
 ## Skill routing
 

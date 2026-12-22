@@ -89,6 +89,7 @@ docs/                        # GitHub Pages 網站根目錄
 ├── weakness.html            # 跨練習弱項分析
 ├── app.js                   # 共用：練習記錄存取、GitHub 星數
 ├── style.css
+├── avatar.svg               # 站台列與頁尾的 JustMao 頭像
 └── questions.json           # 匯出的題庫（需自行產生並 commit）
 src/ingestion/
 ├── cli.py                   # PDF/DOCX → questions.json
@@ -126,7 +127,7 @@ src/ingestion/
 pytest tests/
 ```
 
-測試涵蓋 PDF/DOCX 解析與 `export` 匯出。
+測試涵蓋 PDF/DOCX 解析、`export` 匯出，以及四個頁面的站台列、頁尾連結與樣式表網址是否一致。
 
 ## 技術棧
 
