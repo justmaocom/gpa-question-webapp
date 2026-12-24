@@ -21,7 +21,7 @@ bash scripts/check-update.sh                             # 檢查工程會題庫
 
 ## 關鍵慣例
 
-- 網站內所有連結與 fetch 都用相對路徑，因為 GitHub Pages 會把網站放在 `/<repo>/` 子路徑
+- 網站內所有連結與 fetch 都用相對路徑，因為 GitHub Pages 會把網站放在 `/<repo>/` 子路徑；例外是 `index.html` 的 canonical，用 https 絕對網址，因為 http 版不會轉址
 - 題目以 `source_hash`（SHA256 of category + type + text，選擇題再加上 options）去重
 - `export` 只取代本次匯入類別的題目，其他類別保留
 - `export` 依檔名裡的類別名稱（`CATEGORIES` 的 `name`）對應類別，PCC 下載的原檔名不用改；每個類別記錄自己的 `downloaded_on`（檔案的修改時間），最上層的 `downloaded_on` 取各類別中最舊的，檢查新版以它為基準
