@@ -125,7 +125,8 @@ src/ingestion/
 ## 測試
 
 ```bash
-pytest tests/
+uv sync --extra dev   # pytest 在 dev 這組依賴裡
+uv run pytest tests/
 ```
 
 測試涵蓋 PDF/DOCX 解析、`export` 匯出、四個頁面的站台列、頁尾連結與樣式表網址是否一致，以及首頁的類別、題數和 `questions.json` 是否相符。
