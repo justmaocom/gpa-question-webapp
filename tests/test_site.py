@@ -1,3 +1,6 @@
+import json
+import re
+from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -54,3 +57,27 @@ class TestSharedMarkup:
         assert self.index.stylesheets
         for name, page in self.pages.items():
             assert page.stylesheets == self.index.stylesheets, name
+
+
+class TestHomePageMatchesQuestionBank:
+    """首頁的類別與題數由 export 寫入，和 questions.json 對不上就是漏了重跑或被手改。"""
+
+    def setup_method(self):
+        self.html = (DOCS / "index.html").read_text(encoding="utf-8")
+        self.data = json.loads((DOCS / "questions.json").read_text(encoding="utf-8"))
+
+    def test_category_cards(self):
+        cards = re.findall(
+            r'class="cat-card" data-id="(\d+)">.*?class="name">(.*?)<.*?>是非 (\d+)<.*?>選擇 (\d+)<',
+            self.html,
+            re.S,
+        )
+        counts = Counter((q["category_id"], q["question_type"]) for q in self.data["questions"])
+        assert [(int(id_), name, int(tf), int(mc)) for id_, name, tf, mc in cards] == [
+            (c["id"], c["name"], counts[c["id"], "tf"], counts[c["id"], "mc"])
+            for c in self.data["categories"]
+        ]
+
+    def test_intro_totals(self):
+        totals = re.findall(r"共 ([\d,]+) 題，分成 (\d+) 個類別", self.html)
+        assert totals == [(f"{len(self.data['questions']):,}", str(len(self.data["categories"])))]

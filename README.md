@@ -10,7 +10,7 @@
 - **隨機組卷** — 自選類別、題型與題數 (20/50/100/全部)，每次練習不重複
 - **即時回饋** — 作答後立即顯示正確答案
 - **弱項追蹤** — 跨練習統計各類別正確率，自動辨識弱項類別 (<80%)，一鍵針對弱項練習。記錄存在瀏覽器 localStorage，只限同一個瀏覽器
-- **題目匯入** — CLI 工具解析 PDF/DOCX 格式題庫，輸出成 `docs/questions.json`，重複執行結果不變
+- **題目匯入** — CLI 工具解析 PDF/DOCX 格式題庫，輸出成 `docs/questions.json`，並更新首頁的類別與題數，重複執行結果不變
 
 ## 快速開始
 
@@ -18,7 +18,7 @@
 # 1. 安裝依賴
 uv sync
 
-# 2. 把題庫 PDF 放進 data/，匯出成 docs/questions.json
+# 2. 把題庫 PDF 放進 data/，匯出成 docs/questions.json，並更新 docs/index.html 的類別與題數
 uv run python -m src.ingestion.cli export --input ./data
 
 # 3. 本機預覽
@@ -28,7 +28,7 @@ open http://localhost:8000
 
 ## 部署到 GitHub Pages
 
-1. 匯出題庫並 commit `docs/questions.json`（`data/` 不進版控，網站只讀這個 JSON）
+1. 匯出題庫並 commit `docs/questions.json` 和 `docs/index.html`（`data/` 不進版控，網站的題目只讀這個 JSON）
 2. Push 到 `main`
 3. GitHub repo → Settings → Pages → Source 選「Deploy from a branch」，Branch 選 `main`、資料夾選 `/docs`
 
@@ -92,7 +92,8 @@ docs/                        # GitHub Pages 網站根目錄
 ├── avatar.svg               # 站台列與頁尾的 JustMao 頭像
 └── questions.json           # 匯出的題庫（需自行產生並 commit）
 src/ingestion/
-├── cli.py                   # PDF/DOCX → questions.json
+├── cli.py                   # PDF/DOCX → questions.json 與首頁
+├── home_page.py             # 把說明、類別與題數寫進 index.html
 ├── base.py                  # QuestionRecord、類別清單、合併邏輯
 ├── pdf_parser.py            # PDF 解析
 └── doc_parser.py            # DOCX 解析
@@ -127,7 +128,7 @@ src/ingestion/
 pytest tests/
 ```
 
-測試涵蓋 PDF/DOCX 解析、`export` 匯出，以及四個頁面的站台列、頁尾連結與樣式表網址是否一致。
+測試涵蓋 PDF/DOCX 解析、`export` 匯出、四個頁面的站台列、頁尾連結與樣式表網址是否一致，以及首頁的類別、題數和 `questions.json` 是否相符。
 
 ## 技術棧
 

@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>採購法題庫練習</title>
+    <title>政府採購法題庫練習：免費線上測驗</title>
     <meta name="description" content="免費線上練習政府採購法題庫，不用註冊。題目來自工程會公開題庫，是非題和選擇題隨機出題，作答後馬上對答案，也看得出哪些類別比較弱。">
     <link rel="canonical" href="https://justmao.com/gpa-question-webapp/">
     <link rel="icon" type="image/png" href="icon.png">
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
     <nav class="site-nav" aria-label="JustMao">
@@ -32,13 +32,157 @@
             </nav>
         </header>
         <main>
+            <!-- export:intro -->
+            <p class="intro">題目來自工程會公開題庫，共 3,592 題，分成 14 個類別，有是非題和選擇題。</p>
+            <!-- /export:intro -->
             <section class="categories" id="category-section">
                 <div class="cat-header">
                     <h2>選擇練習類別</h2>
                     <button class="btn btn-outline btn-sm" id="toggle-all-btn" onclick="toggleAll()">全選</button>
                 </div>
                 <div class="cat-grid" id="cat-grid">
-                    <p class="loading">載入中...</p>
+                    <!-- export:categories -->
+                    <div class="cat-card" data-id="1">
+                        <div class="cat-card-left">
+                            <span class="check"></span>
+                            <span class="name">政府採購全生命週期概論</span>
+                        </div>
+                        <div class="count-group">
+                            <span class="count">是非 32</span>
+                            <span class="count">選擇 24</span>
+                        </div>
+                    </div>
+                    <div class="cat-card" data-id="2">
+                        <div class="cat-card-left">
+                            <span class="check"></span>
+                            <span class="name">政府採購法之總則、招標及決標</span>
+                        </div>
+                        <div class="count-group">
+                            <span class="count">是非 939</span>
+                            <span class="count">選擇 200</span>
+                        </div>
+                    </div>
+                    <div class="cat-card" data-id="3">
+                        <div class="cat-card-left">
+                            <span class="check"></span>
+                            <span class="name">政府採購法之履約管理及驗收</span>
+                        </div>
+                        <div class="count-group">
+                            <span class="count">是非 97</span>
+                            <span class="count">選擇 14</span>
+                        </div>
+                    </div>
+                    <div class="cat-card" data-id="4">
+                        <div class="cat-card-left">
+                            <span class="check"></span>
+                            <span class="name">政府採購法之罰則及附則</span>
+                        </div>
+                        <div class="count-group">
+                            <span class="count">是非 226</span>
+                            <span class="count">選擇 50</span>
+                        </div>
+                    </div>
+                    <div class="cat-card" data-id="5">
+                        <div class="cat-card-left">
+                            <span class="check"></span>
+                            <span class="name">政府採購法之爭議處理</span>
+                        </div>
+                        <div class="count-group">
+                            <span class="count">是非 83</span>
+                            <span class="count">選擇 45</span>
+                        </div>
+                    </div>
+                    <div class="cat-card" data-id="6">
+                        <div class="cat-card-left">
+                            <span class="check"></span>
+                            <span class="name">底價及價格分析</span>
+                        </div>
+                        <div class="count-group">
+                            <span class="count">是非 96</span>
+                            <span class="count">選擇 44</span>
+                        </div>
+                    </div>
+                    <div class="cat-card" data-id="7">
+                        <div class="cat-card-left">
+                            <span class="check"></span>
+                            <span class="name">投標須知及招標文件製作</span>
+                        </div>
+                        <div class="count-group">
+                            <span class="count">是非 129</span>
+                            <span class="count">選擇 35</span>
+                        </div>
+                    </div>
+                    <div class="cat-card" data-id="8">
+                        <div class="cat-card-left">
+                            <span class="check"></span>
+                            <span class="name">採購契約</span>
+                        </div>
+                        <div class="count-group">
+                            <span class="count">是非 129</span>
+                            <span class="count">選擇 33</span>
+                        </div>
+                    </div>
+                    <div class="cat-card" data-id="9">
+                        <div class="cat-card-left">
+                            <span class="check"></span>
+                            <span class="name">最有利標及評選優勝廠商</span>
+                        </div>
+                        <div class="count-group">
+                            <span class="count">是非 158</span>
+                            <span class="count">選擇 65</span>
+                        </div>
+                    </div>
+                    <div class="cat-card" data-id="10">
+                        <div class="cat-card-left">
+                            <span class="check"></span>
+                            <span class="name">電子採購實務</span>
+                        </div>
+                        <div class="count-group">
+                            <span class="count">是非 121</span>
+                            <span class="count">選擇 58</span>
+                        </div>
+                    </div>
+                    <div class="cat-card" data-id="11">
+                        <div class="cat-card-left">
+                            <span class="check"></span>
+                            <span class="name">工程及技術服務採購作業</span>
+                        </div>
+                        <div class="count-group">
+                            <span class="count">是非 184</span>
+                            <span class="count">選擇 71</span>
+                        </div>
+                    </div>
+                    <div class="cat-card" data-id="12">
+                        <div class="cat-card-left">
+                            <span class="check"></span>
+                            <span class="name">財物及勞務採購作業</span>
+                        </div>
+                        <div class="count-group">
+                            <span class="count">是非 264</span>
+                            <span class="count">選擇 142</span>
+                        </div>
+                    </div>
+                    <div class="cat-card" data-id="13">
+                        <div class="cat-card-left">
+                            <span class="check"></span>
+                            <span class="name">道德規範及違法處置</span>
+                        </div>
+                        <div class="count-group">
+                            <span class="count">是非 65</span>
+                            <span class="count">選擇 21</span>
+                        </div>
+                    </div>
+                    <div class="cat-card" data-id="14">
+                        <div class="cat-card-left">
+                            <span class="check"></span>
+                            <span class="name">錯誤採購態樣</span>
+                        </div>
+                        <div class="count-group">
+                            <span class="count">是非 158</span>
+                            <span class="count">選擇 109</span>
+                        </div>
+                    </div>
+                    <!-- /export:categories -->
                 </div>
 
                 <div class="controls">
@@ -101,12 +245,10 @@
     <script src="app.js"></script>
 <script>
 const selectedCategories = new Set();
-let allCategoryIds = [];
-let data;
+const cards = document.querySelectorAll('.cat-card');  // 由 export 寫在上面的 HTML 裡，這裡只接手互動
 
 function toggleAll() {
-    const cards = document.querySelectorAll('.cat-card');
-    const allSelected = selectedCategories.size === allCategoryIds.length;
+    const allSelected = selectedCategories.size === cards.length;
 
     cards.forEach(card => {
         const id = parseInt(card.dataset.id);
@@ -124,44 +266,23 @@ function toggleAll() {
 
 function updateToggleBtn() {
     const btn = document.getElementById('toggle-all-btn');
-    btn.textContent = selectedCategories.size === allCategoryIds.length ? '取消全選' : '全選';
+    btn.textContent = selectedCategories.size === cards.length ? '取消全選' : '全選';
 }
 
-async function loadCategories() {
-    const grid = document.getElementById('cat-grid');
-    const res = await fetch('questions.json');
-    if (!res.ok) {
-        grid.innerHTML = '<p class="loading">無法載入題庫</p>';
-        return;
+async function loadBank() {
+    try {
+        const res = await fetch('questions.json');
+        if (!res.ok) throw new Error(`questions.json: HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.downloaded_on) {
+            const [y, m, d] = data.downloaded_on.split('-').map(Number);
+            document.getElementById('bank-date').textContent = `題庫於 ${y} 年 ${m} 月 ${d} 日下載並產出`;
+        }
+        return data;
+    } catch (err) {
+        console.error(err);
+        document.getElementById('cat-grid').innerHTML = '<p class="loading">無法載入題庫</p>';
     }
-    data = await res.json();
-    grid.innerHTML = '';
-    if (data.downloaded_on) {
-        const [y, m, d] = data.downloaded_on.split('-').map(Number);
-        document.getElementById('bank-date').textContent = `題庫於 ${y} 年 ${m} 月 ${d} 日下載並產出`;
-    }
-
-    allCategoryIds = data.categories.map(c => c.id);
-
-    data.categories.forEach(cat => {
-        const questions = data.questions.filter(q => q.category_id === cat.id);
-        const tfCount = questions.filter(q => q.question_type === 'tf').length;
-        const card = document.createElement('div');
-        card.className = 'cat-card';
-        card.dataset.id = cat.id;
-        card.innerHTML = `
-            <div class="cat-card-left">
-                <span class="check"></span>
-                <span class="name">${cat.name}</span>
-            </div>
-            <div class="count-group">
-                <span class="count">是非 ${tfCount}</span>
-                <span class="count">選擇 ${questions.length - tfCount}</span>
-            </div>
-        `;
-        card.addEventListener('click', () => toggleCategory(card, cat.id));
-        grid.appendChild(card);
-    });
 }
 
 function toggleCategory(card, id) {
@@ -175,9 +296,19 @@ function toggleCategory(card, id) {
     updateToggleBtn();
 }
 
-function startPractice() {
+async function startPractice() {
     if (selectedCategories.size === 0) {
         alert('請至少選擇一個類別');
+        return;
+    }
+
+    // 類別不必等題目載入就能選，所以按下時題目可能還沒到
+    const btn = document.getElementById('start-btn');
+    btn.disabled = true;
+    const data = await bank;
+    btn.disabled = false;
+    if (!data) {
+        alert('無法載入題庫');
         return;
     }
 
@@ -207,7 +338,7 @@ function startPractice() {
     window.location.href = 'practice.html';
 }
 
-async function applyWeakParams() {
+function applyWeakParams() {
     const params = new URLSearchParams(window.location.search);
     const weak = params.get('weak');
     if (!weak) return;
@@ -215,10 +346,6 @@ async function applyWeakParams() {
     const ids = weak.split(',').map(Number).filter(Boolean);
     if (ids.length === 0) return;
 
-    // Wait for categories to load
-    await loadCategories();
-
-    const cards = document.querySelectorAll('.cat-card');
     cards.forEach(card => {
         const id = parseInt(card.dataset.id);
         if (ids.includes(id)) {
@@ -232,13 +359,10 @@ async function applyWeakParams() {
     window.history.replaceState({}, '', window.location.pathname);
 }
 
-// Init: check for weak params, otherwise just load categories
-const params = new URLSearchParams(window.location.search);
-if (params.has('weak')) {
-    applyWeakParams();
-} else {
-    loadCategories();
-}
+// Init
+cards.forEach(card => card.addEventListener('click', () => toggleCategory(card, parseInt(card.dataset.id))));
+applyWeakParams();
+const bank = loadBank();
 </script>
 </body>
 </html>
