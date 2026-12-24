@@ -5,7 +5,7 @@
 ## 常用指令
 
 ```bash
-uv sync                                                  # 安裝依賴（建立 .venv）
+uv sync --extra dev                                      # 安裝依賴，包含測試用的 pytest（建立 .venv）
 uv run python -m src.ingestion.cli export --input ./data # 解析 PDF/DOCX → docs/questions.json、index.html 的類別與題數
 python3 -m http.server -d docs 8000                      # 本機預覽（:8000）
 uv run pytest tests/                                     # 執行測試
@@ -16,7 +16,7 @@ bash scripts/check-update.sh                             # 檢查工程會題庫
 
 - `docs/` — GitHub Pages 網站：4 個 HTML 頁面、共用 `app.js`、`style.css`、`questions.json`
 - `src/ingestion/` — PDF/DOCX 解析、`export` CLI、類別清單（`base.py` 的 `CATEGORIES`）
-- `tests/` — pytest 測試（解析、匯出、四個頁面的共用標記）
+- `tests/` — pytest 測試（解析、匯出、四個頁面的共用標記）；`.github/workflows/test.yml` 在開 PR 和 push 到 `main` 時自動執行
 - `scripts/check-update.sh` — 以 `downloaded_on` 查工程會題庫有無異動；`.github/workflows/check-question-bank.yml` 每週一排程執行，有新版時開 issue、檢查失敗時工作失敗
 
 ## 關鍵慣例
