@@ -131,6 +131,9 @@ html { background: #fffefa; } /* 頁面比視窗短時，頁尾底色延伸到�
 }
 .btn-outline:hover { border-color: #2563eb; color: #2563eb; }
 
+/* 首頁說明 */
+.intro { margin-bottom: 20px; font-size: 14px; color: #666; }
+
 /* Category Selection */
 .cat-header {
     display: flex;

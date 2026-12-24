@@ -1,4 +1,8 @@
 import hashlib
+import re
+from pathlib import Path
+
+import pytest
 
 from src.ingestion.base import QuestionRecord, merge_questions
 
@@ -174,6 +178,37 @@ class TestExportCommand:
         assert self._export_dated(monkeypatch, tmp_path, out, 2, 5) == (
             "2026-12-01", {1: "2026-12-01", 2: "2026-12-05"},
         )
+
+    def test_export_updates_home_page(self, tmp_path, monkeypatch):
+        page = tmp_path / "index.html"
+        before = (Path(__file__).parent.parent / "docs/index.html").read_text("utf-8")
+        page.write_text(before, "utf-8")
+        self._write_docx(tmp_path / "a.docx", ["是非題", "1 O 契約問題一。", "2 X 契約問題二。"])
+        argv = ["--input", str(tmp_path), "--category", "8", "--output", str(tmp_path / "questions.json")]
+
+        self._export(monkeypatch, *argv)
+        once = page.read_text("utf-8")
+        assert "共 2 題，分成 14 個類別" in once
+        assert once.count(">是非 2<") == 1 and once.count(">是非 0<") == 13 and once.count(">選擇 0<") == 14
+
+        def outside_markers(html):
+            return re.sub(r"<!-- export:(\w+) -->.*?<!-- /export:\1 -->", "", html, flags=re.S)
+
+        assert outside_markers(once) == outside_markers(before)
+
+        self._export(monkeypatch, *argv)
+        assert page.read_text("utf-8") == once
+
+    def test_export_writes_nothing_when_home_page_has_no_markers(self, tmp_path, monkeypatch):
+        page = tmp_path / "index.html"
+        page.write_text("<main></main>", "utf-8")
+        self._write_docx(tmp_path / "a.docx", ["是非題", "1 O 契約問題。"])
+
+        with pytest.raises(ValueError, match="export:intro"):
+            self._export(monkeypatch, "--input", str(tmp_path), "--category", "8",
+                         "--output", str(tmp_path / "questions.json"))
+        assert page.read_text("utf-8") == "<main></main>"
+        assert not (tmp_path / "questions.json").exists()
 
 
 class TestPDFParser:

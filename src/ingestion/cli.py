@@ -1,4 +1,4 @@
-"""CLI for parsing question bank files into the static site's questions.json.
+"""CLI for parsing question bank files into the static site's questions.json and home page.
 
 Usage:
     python -m src.ingestion.cli export --input ./data/
@@ -13,6 +13,7 @@ from pathlib import Path
 
 from src.ingestion.base import CATEGORIES, QuestionRecord, merge_questions
 from src.ingestion.doc_parser import parse_docx
+from src.ingestion.home_page import fill_home_page
 from src.ingestion.pdf_parser import parse_pdf
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -89,8 +90,16 @@ def export_command(args: argparse.Namespace) -> None:
         # The oldest category, so checking for updates since this date covers every category.
         "downloaded_on": min(d for d in dates.values() if d),
     }
+    # Filled in before anything is written, so a home page without the markers leaves both files alone.
+    home = output.with_name("index.html")
+    page = fill_home_page(home.read_text("utf-8"), data) if home.exists() else None
     output.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), "utf-8")
     logger.info("Wrote %d questions to %s", len(data["questions"]), output)
+    if page is None:
+        logger.warning("No index.html next to %s, so no home page was updated", output)
+    else:
+        home.write_text(page, "utf-8")
+        logger.info("Updated the categories and counts in %s", home)
 
 
 def main():
@@ -100,7 +109,7 @@ def main():
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     export_parser = subparsers.add_parser(
-        "export", help="Parse local PDF/DOCX files into the static site's questions.json"
+        "export", help="Parse local PDF/DOCX files into the static site's questions.json and index.html"
     )
     export_parser.add_argument(
         "--input", "-i", required=True, help="Directory containing PDF/DOCX files"
@@ -109,7 +118,7 @@ def main():
         "--category", "-c", type=int, help="Force category ID for all files"
     )
     export_parser.add_argument(
-        "--output", "-o", default="docs/questions.json", help="Output JSON path"
+        "--output", "-o", default="docs/questions.json", help="Output JSON path; the index.html next to it is updated too"
     )
 
     args = parser.parse_args()
